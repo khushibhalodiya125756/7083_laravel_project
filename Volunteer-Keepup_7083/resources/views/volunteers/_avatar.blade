@@ -1,0 +1,20 @@
+@php
+    $size = $size ?? 'sm';
+    $photoUrl = $volunteer?->profile_photo_url;
+    $initials = $volunteer?->initials ?? 'VK';
+    $name = $volunteer?->full_name ?? 'Volunteer';
+    $imgClass = $size === 'lg' ? 'vk-avatar-lg' : 'vk-avatar';
+    $fallbackClass = $size === 'lg' ? 'vk-avatar-lg-fallback' : 'vk-avatar-fallback';
+@endphp
+
+@if($photoUrl)
+    <img src="{{ $photoUrl }}" alt="{{ $name }}" class="{{ $imgClass }}" @if(!empty($idPrefix)) id="{{ $idPrefix }}Preview" @endif>
+    @if(!empty($idPrefix))
+        <span class="{{ $fallbackClass }} d-none" id="{{ $idPrefix }}Fallback">{{ $initials }}</span>
+    @endif
+@else
+    @if(!empty($idPrefix))
+        <img src="" alt="{{ $name }}" class="{{ $imgClass }} d-none" id="{{ $idPrefix }}Preview">
+    @endif
+    <span class="{{ $fallbackClass }}" @if(!empty($idPrefix)) id="{{ $idPrefix }}Fallback" @endif>{{ $initials }}</span>
+@endif
