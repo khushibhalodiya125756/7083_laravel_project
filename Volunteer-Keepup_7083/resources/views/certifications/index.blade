@@ -1,0 +1,151 @@
+@extends('layouts.app')
+
+@section('title', 'Certifications & Compliance')
+@section('page-title', 'Certifications & Compliance')
+@section('page-subtitle', 'Track volunteer credentials, uploaded documents, and upcoming expirations')
+
+@section('content')
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <a href="{{ route('certifications.index') }}" class="text-decoration-none">
+                <div class="vk-card p-3 text-center">
+                    <div class="text-secondary small vk-mono">TOTAL CREDENTIALS</div>
+                    <div class="fs-3 fw-bold text-white vk-mono">{{ $counts['total'] }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-4">
+            <a href="{{ route('certifications.index', ['compliance' => 'expiring']) }}" class="text-decoration-none">
+                <div class="vk-card p-3 text-center">
+                    <div class="text-warning small vk-mono">EXPIRING (&le;30D)</div>
+                    <div class="fs-3 fw-bold text-warning vk-mono">{{ $counts['expiring'] }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-4">
+            <a href="{{ route('certifications.index', ['compliance' => 'expired']) }}" class="text-decoration-none">
+                <div class="vk-card p-3 text-center">
+                    <div class="text-danger small vk-mono">EXPIRED</div>
+                    <div class="fs-3 fw-bold text-danger vk-mono">{{ $counts['expired'] }}</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="vk-card p-4 mb-4">
+        <h2 class="h6 fw-bold text-white mb-3">
+            <i class="fa-solid fa-file-circle-plus text-info me-2"></i>Add Volunteer Certification
+        </h2>
+        <form action="{{ route('certifications.store') }}" method="POST" enctype="multipart/form-data" class="row g-3">
+            @csrf
+            <div class="col-12 col-md-4">
+                <label class="form-label small text-light">Volunteer <span class="text-danger">*</span></label>
+                <select name="volunteer_id" class="form-select form-select-sm" required>
+                    <option value="">Select volunteer...</option>
+                    @foreach($volunteers as $v)
+                        <option value="{{ $v->id }}">{{ $v->full_name }} ({{ $v->volunteer_code }})</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small text-light">Certification Title <span class="text-danger">*</span></label>
+                <input type="text" name="title" placeholder="e.g. CPR & First Aid" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small text-light">Issuing Organization</label>
+                <input type="text" name="issuer" placeholder="e.g. Indian Red Cross Society" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-light">Credential Number</label>
+                <input type="text" name="credential_number" placeholder="IRCS-1029" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-light">Issued Date</label>
+                <input type="date" name="issued_date" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-light">Expiry Date</label>
+                <input type="date" name="expiry_date" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-light">Document (PDF/Image)</label>
+                <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp" class="form-control form-control-sm">
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-vk-primary btn-sm px-4">Save Certification</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="vk-card overflow-hidden">
+        <div class="p-3 p-lg-4 border-bottom border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h6 fw-bold text-white mb-0">Compliance Registry</h2>
+            <div class="btn-group btn-group-sm">
+                <a href="{{ route('certifications.index') }}" class="btn {{ $statusFilter === 'all' ? 'btn-info text-dark fw-bold' : 'btn-vk-glass' }}">All</a>
+                <a href="{{ route('certifications.index', ['compliance' => 'expiring']) }}" class="btn {{ $statusFilter === 'expiring' ? 'btn-warning text-dark fw-bold' : 'btn-vk-glass' }}">Expiring</a>
+                <a href="{{ route('certifications.index', ['compliance' => 'expired']) }}" class="btn {{ $statusFilter === 'expired' ? 'btn-danger fw-bold' : 'btn-vk-glass' }}">Expired</a>
+                <a href="{{ route('certifications.index', ['compliance' => 'valid']) }}" class="btn {{ $statusFilter === 'valid' ? 'btn-success fw-bold' : 'btn-vk-glass' }}">Valid</a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table vk-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Volunteer</th>
+                        <th>Certification</th>
+                        <th>Issuer / Credential #</th>
+                        <th>Expiry Date</th>
+                        <th>Compliance</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($certifications as $cert)
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{{ route('volunteers.show', $cert->volunteer) }}" class="text-white text-decoration-none fw-semibold small">
+                                    {{ $cert->volunteer->full_name }}
+                                </a>
+                                <div class="text-secondary vk-mono" style="font-size: 0.7rem;">{{ $cert->volunteer->volunteer_code }}</div>
+                            </td>
+                            <td class="small fw-semibold text-light">{{ $cert->title }}</td>
+                            <td class="small text-secondary">
+                                <div>{{ $cert->issuer ?: '—' }}</div>
+                                <div class="vk-mono" style="font-size: 0.72rem;">{{ $cert->credential_number }}</div>
+                            </td>
+                            <td class="small vk-mono text-secondary">{{ $cert->expiry_date?->format('M d, Y') ?? 'No Expiry' }}</td>
+                            <td><span class="badge text-bg-{{ $cert->compliance_badge_class }}">{{ $cert->compliance_status }}</span></td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm">
+                                    @if($cert->document_url)
+                                        <a href="{{ $cert->document_url }}" target="_blank" rel="noopener" class="btn btn-vk-glass" title="Open Document">
+                                            <i class="fa-solid fa-file-arrow-down text-info"></i>
+                                        </a>
+                                    @endif
+                                    <form action="{{ route('certifications.destroy', $cert) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-vk-glass" title="Delete">
+                                            <i class="fa-solid fa-trash-can text-danger"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-secondary">No certifications found for this filter.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($certifications->hasPages())
+            <div class="px-4 py-3 border-top border-secondary border-opacity-25 d-flex justify-content-end">
+                {{ $certifications->links() }}
+            </div>
+        @endif
+    </div>
+@endsection
