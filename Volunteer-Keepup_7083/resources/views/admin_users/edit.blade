@@ -1,0 +1,67 @@
+@extends('layouts.app')
+
+@section('title', 'Edit Admin Account')
+@section('page-title', 'Edit Administrator')
+@section('page-subtitle', $adminUser->email)
+
+@section('content')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a href="{{ route('admin-users.index') }}" class="btn btn-vk-glass btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Admin Users
+        </a>
+        @if(auth()->id() !== $adminUser->id)
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteVolunteerModal"
+                    data-delete-url="{{ route('admin-users.destroy', $adminUser) }}"
+                    data-volunteer-name="{{ $adminUser->name }}"
+                    data-volunteer-code="{{ $adminUser->role }}">
+                <i class="fa-solid fa-trash-can me-1"></i> Delete Account
+            </button>
+        @endif
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+            <div class="vk-card p-4">
+                <form action="{{ route('admin-users.update', $adminUser) }}" method="POST" autocomplete="off">
+                    @csrf
+                    @method('PUT')
+                    <div class="mb-3">
+                        <label for="admin_edit_name" class="form-label small text-light">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" id="admin_edit_name" name="name" value="{{ old('name', $adminUser->name) }}" class="form-control @error('name') is-invalid @enderror" required>
+                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_edit_email" class="form-label small text-light">Email <span class="text-danger">*</span></label>
+                        <input type="email" id="admin_edit_email" name="email" value="{{ old('email', $adminUser->email) }}" autocomplete="off" class="form-control @error('email') is-invalid @enderror" required>
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_edit_role" class="form-label small text-light">Role <span class="text-danger">*</span></label>
+                        <select id="admin_edit_role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                            @foreach($roles as $roleOption)
+                                <option value="{{ $roleOption }}" @selected(old('role', $adminUser->role) === $roleOption)>{{ $roleOption }}</option>
+                            @endforeach
+                        </select>
+                        @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_edit_password" class="form-label small text-light">New Password (leave blank to keep current)</label>
+                        <input type="password" id="admin_edit_password" name="password" value="" autocomplete="new-password" class="form-control @error('password') is-invalid @enderror">
+                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-4">
+                        <label for="admin_edit_password_confirmation" class="form-label small text-light">Confirm New Password</label>
+                        <input type="password" id="admin_edit_password_confirmation" name="password_confirmation" value="" autocomplete="new-password" class="form-control">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ route('admin-users.index') }}" class="btn btn-vk-glass">Cancel</a>
+                        <button type="submit" class="btn btn-vk-primary px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
