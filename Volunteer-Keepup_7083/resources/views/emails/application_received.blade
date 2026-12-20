@@ -1,0 +1,12 @@
+@extends('emails.layout')
+
+@section('content')
+    <p>Hello <strong>{{ $volunteer->full_name }}</strong>,</p>
+    <p>Thank you for submitting your volunteer application! Your profile has been logged into our directory for coordinator review.</p>
+    <p style="background:#0f172a;padding:12px 16px;border-radius:8px;border:1px solid #1e293b;">
+        <strong>Application ID:</strong> {{ $volunteer->volunteer_code }}<br>
+        <strong>Status:</strong> {{ $volunteer->status }}<br>
+        <strong>Preferred Availability:</strong> {{ $volunteer->availability }}
+    </p>
+    <p>Our team will notify you by email as soon as your profile is activated.</p>
+@endsection
