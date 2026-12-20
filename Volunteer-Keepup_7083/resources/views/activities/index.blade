@@ -1,0 +1,86 @@
+@extends('layouts.app')
+
+@section('title', 'Audit Timeline')
+@section('page-title', 'Audit & Activity Timeline')
+@section('page-subtitle', 'Immutable log of volunteer registrations, approvals, shifts, exports, and admin actions')
+
+@section('content')
+    <div class="vk-card p-3 p-lg-4 mb-4">
+        <form action="{{ route('activities.index') }}" method="GET" class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label class="form-label small text-secondary mb-1">Search</label>
+                <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control form-control-sm" placeholder="Actor, volunteer, or description...">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-secondary mb-1">Action</label>
+                <select name="action" class="form-select form-select-sm">
+                    <option value="">All Actions</option>
+                    @foreach($actions as $actionOption)
+                        <option value="{{ $actionOption }}" @selected(($filters['action'] ?? '') === $actionOption)>{{ $actionOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small text-secondary mb-1">Module</label>
+                <select name="subject_type" class="form-select form-select-sm">
+                    <option value="">All Modules</option>
+                    @foreach($subjectTypes as $typeOption)
+                        <option value="{{ $typeOption }}" @selected(($filters['subject_type'] ?? '') === $typeOption)>{{ $typeOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-info text-dark btn-sm fw-bold flex-grow-1">Filter</button>
+                <a href="{{ route('activities.index') }}" class="btn btn-vk-glass btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="vk-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table vk-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Timestamp</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Description</th>
+                        <th class="pe-4">IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($logs as $log)
+                        <tr>
+                            <td class="ps-4 vk-mono small text-secondary">{{ $log->created_at->format('M d, Y H:i:s') }}</td>
+                            <td class="small fw-semibold text-white">{{ $log->actor_name }}</td>
+                            <td>
+                                <span class="badge text-bg-{{ $log->action_badge_class }} vk-mono" style="font-size: 0.68rem;">
+                                    {{ strtoupper($log->action) }}
+                                </span>
+                            </td>
+                            <td class="small">
+                                <span class="vk-code-badge">{{ $log->subject_type }}</span>
+                                @if($log->subject_label)
+                                    <span class="text-light ms-1">{{ $log->subject_label }}</span>
+                                @endif
+                            </td>
+                            <td class="small text-light">{{ $log->description }}</td>
+                            <td class="pe-4 vk-mono small text-secondary">{{ $log->ip_address ?: '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-secondary">No activity logs recorded yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($logs->hasPages())
+            <div class="px-4 py-3 border-top border-secondary border-opacity-25 d-flex justify-content-end">
+                {{ $logs->links() }}
+            </div>
+        @endif
+    </div>
+@endsection
