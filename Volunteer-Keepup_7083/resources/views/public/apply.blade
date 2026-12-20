@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Volunteer Application - Volunteer Keepup</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
+</head>
+<body class="vk-auth-bg py-4 py-lg-5 px-3">
+    <canvas id="vkAuthParticles" class="vk-auth-canvas" aria-hidden="true"></canvas>
+    <div class="container vk-auth-container vk-page-enter" style="max-width: 960px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <span class="vk-brand-icon">
+                    <i class="fa-solid fa-hands-holding-child"></i>
+                </span>
+                <div>
+                    <h1 class="h4 fw-bold text-white mb-0">Volunteer Keepup</h1>
+                    <div class="text-info vk-mono small">PUBLIC VOLUNTEER REGISTRATION PORTAL &bull; INDIA</div>
+                </div>
+            </div>
+            <a href="{{ route('login') }}" class="btn btn-vk-glass btn-sm">
+                <i class="fa-solid fa-shield-halved me-1 text-info"></i> Admin Sign In
+            </a>
+        </div>
+
+        @if(session('error'))
+            <div class="alert alert-danger mb-4">{{ session('error') }}</div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger mb-4">
+                <strong>Please review the highlighted fields:</strong>
+                <ul class="mb-0 small mt-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('apply.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+            @csrf
+
+            <div class="vk-card p-4 p-lg-5">
+                <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <h2 class="h5 fw-bold text-white mb-1">Join Our Volunteer Network</h2>
+                    <p class="text-secondary small mb-0">Submit your profile below. Coordinators review new applications and notify you once approved.</p>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="full_name" class="form-label small fw-semibold text-light">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" class="form-control @error('full_name') is-invalid @enderror" placeholder="e.g. Aarav Patel" required>
+                        @error('full_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="email" class="form-label small fw-semibold text-light">Email Address <span class="text-danger">*</span></label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" placeholder="volunteer@example.in" required>
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="phone" class="form-label small fw-semibold text-light">Mobile Number <span class="text-danger">*</span></label>
+                        <input type="text" id="phone" name="phone" value="{{ old('phone') }}" class="form-control @error('phone') is-invalid @enderror" placeholder="+91 98765 43210" required>
+                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="gender" class="form-label small fw-semibold text-light">Gender <span class="text-danger">*</span></label>
+                        <select id="gender" name="gender" class="form-select @error('gender') is-invalid @enderror" required>
+                            <option value="">Select gender...</option>
+                            @foreach($genders as $g)
+                                <option value="{{ $g }}" @selected(old('gender') === $g)>{{ $g }}</option>
+                            @endforeach
+                        </select>
+                        @error('gender')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="date_of_birth" class="form-label small fw-semibold text-light">Date of Birth <span class="text-danger">*</span></label>
+                        <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth') }}" max="{{ now()->subDay()->format('Y-m-d') }}" class="form-control @error('date_of_birth') is-invalid @enderror" required>
+                        @error('date_of_birth')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12">
+                        <label for="address" class="form-label small fw-semibold text-light">Street Address <span class="text-danger">*</span></label>
+                        <input type="text" id="address" name="address" value="{{ old('address') }}" class="form-control @error('address') is-invalid @enderror" placeholder="24 CG Road, Navrangpura" required>
+                        @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="city" class="form-label small fw-semibold text-light">City <span class="text-danger">*</span></label>
+                        <input type="text" id="city" name="city" value="{{ old('city') }}" class="form-control @error('city') is-invalid @enderror" placeholder="Ahmedabad" required>
+                        @error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="state" class="form-label small fw-semibold text-light">State / UT <span class="text-danger">*</span></label>
+                        <input type="text" id="state" name="state" list="indianStatesList" value="{{ old('state') }}" class="form-control @error('state') is-invalid @enderror" placeholder="Gujarat" required>
+                        <datalist id="indianStatesList">
+                            @foreach(\App\Models\Volunteer::INDIAN_STATES as $indianState)
+                                <option value="{{ $indianState }}">
+                            @endforeach
+                        </datalist>
+                        @error('state')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="postal_code" class="form-label small fw-semibold text-light">PIN Code <span class="text-danger">*</span></label>
+                        <input type="text" id="postal_code" name="postal_code" value="{{ old('postal_code') }}" class="form-control @error('postal_code') is-invalid @enderror" placeholder="380009" required>
+                        @error('postal_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="availability" class="form-label small fw-semibold text-light">Preferred Availability <span class="text-danger">*</span></label>
+                        <select id="availability" name="availability" class="form-select @error('availability') is-invalid @enderror" required>
+                            <option value="">Select availability...</option>
+                            @foreach($availabilities as $a)
+                                <option value="{{ $a }}" @selected(old('availability') === $a)>{{ $a }}</option>
+                            @endforeach
+                        </select>
+                        @error('availability')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="profile_photo" class="form-label small fw-semibold text-light">Profile Photo (Optional)</label>
+                        <input type="file" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="form-control @error('profile_photo') is-invalid @enderror">
+                        @error('profile_photo')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12">
+                        <label for="skills" class="form-label small fw-semibold text-light">Skills &amp; Expertise <span class="text-danger">*</span></label>
+                        <input type="text" id="skills" name="skills" value="{{ old('skills') }}" class="form-control @error('skills') is-invalid @enderror" placeholder="e.g. First Aid, Event Coordination" required>
+                        @error('skills')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            @foreach($suggestedSkills as $skillOption)
+                                <button type="button" class="badge rounded-pill vk-skill-chip px-2 py-1 fw-medium" data-skill="{{ $skillOption }}">
+                                    + {{ $skillOption }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="notes" class="form-label small fw-semibold text-light">Motivation / Additional Notes</label>
+                        <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror" placeholder="Share relevant experience, languages, or preferences...">{{ old('notes') }}</textarea>
+                        @error('notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12 pt-2 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-vk-primary px-5 py-2">
+                            <i class="fa-solid fa-paper-plane me-2"></i>Submit Application
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/admin.js') }}"></script>
+</body>
+</html>
